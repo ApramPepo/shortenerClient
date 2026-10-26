@@ -60,7 +60,7 @@ export class ShortenComponent {
   error: string | null = null;
   loading = false;
 
-  private readonly apiBase = 'http://localhost:8080';
+  private readonly apiBase = 'http://localhost:8085'; /*Edited to match the backend's port*/
 
   constructor(private http: HttpClient) {}
 
