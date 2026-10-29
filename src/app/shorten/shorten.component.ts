@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -30,19 +30,19 @@ interface ShortUrlResponse {
             [(ngModel)]="originalUrl"
             required
             placeholder="https://example.com/very/long/path"
-            [disabled]="loading"
+            [disabled]="loading()"
           />
         </div>
-        <button type="submit" [disabled]="f.invalid || loading">
-          {{ loading ? 'Shortening…' : 'Shorten' }}
+        <button type="submit" [disabled]="f.invalid || loading()">
+          {{ loading() ? 'Shortening…' : 'Shorten' }}
         </button>
       </form>
 
-      @if (error) {
-        <div class="error">{{ error }}</div>
+      @if (error()) {
+        <div class="error">{{ error() }}</div>
       }
 
-      @if (result) {
+      @if (result(); as result) {
         <div class="result">
           <p>Short URL:</p>
           <a [href]="result.shortUrl" target="_blank" rel="noopener">{{ result.shortUrl }}</a>
@@ -56,29 +56,29 @@ interface ShortUrlResponse {
 })
 export class ShortenComponent {
   originalUrl = '';
-  result: ShortUrlResponse | null = null;
-  error: string | null = null;
-  loading = false;
+  result = signal<ShortUrlResponse | null>(null);
+  error = signal<string | null>(null);
+  loading = signal(false);
 
   private readonly apiBase = 'http://localhost:8085'; /*Edited to match the backend's port*/
 
   constructor(private http: HttpClient) {}
 
   shorten(): void {
-    this.loading = true;
-    this.error = null;
-    this.result = null;
+    this.loading.set(true);
+    this.error.set(null);
+    this.result.set(null);
 
     this.http.post<ShortUrlResponse>(`${this.apiBase}/api/v1/urls`, {
       originalUrl: this.originalUrl
     }).subscribe({
       next: (res) => {
-        this.result = res;
-        this.loading = false;
+        this.result.set(res);
+        this.loading.set(false);
       },
       error: (err) => {
-        this.error = err.error?.detail || err.error?.error || err.message || 'Request failed';
-        this.loading = false;
+        this.error.set(err.error?.detail || err.error?.error || err.message || 'Request failed');
+        this.loading.set(false);
       }
     });
   }
