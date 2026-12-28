@@ -91,4 +91,4 @@ Dockerfile                      Frontend build and Nginx runtime
 nginx.conf                      Static hosting and SPA fallback
 ```
 
-See [AGENTS.md](AGENTS.md) for coding-agent guidance, [the frontend architecture ADR](docs/adr/0001-frontend-architecture.md), and [contribution guidance](docs/CONTRIBUTING.md).
+See [AGENTS.md](AGENTS.md) for coding-agent guidance, and [contribution guidance](docs/CONTRIBUTING.md).
